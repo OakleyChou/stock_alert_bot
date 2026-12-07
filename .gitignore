@@ -8,5 +8,6 @@
 __pycache__/
 *.pyc
 
-# 本機資料庫（Step 2 再決定資料要不要進 repo）
+# 本機資料庫與抓下來的資料（可以重新產生，不進 repo；Step 5 再決定）
 *.db
+data/
