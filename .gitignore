@@ -1,0 +1,12 @@
+# 密鑰：絕對不能 commit
+.env
+
+# 虛擬環境
+.venv/
+
+# Python 快取
+__pycache__/
+*.pyc
+
+# 本機資料庫（Step 2 再決定資料要不要進 repo）
+*.db
