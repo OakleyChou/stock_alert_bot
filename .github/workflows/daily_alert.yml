@@ -1,0 +1,28 @@
+name: Daily stock alert
+
+on:
+  schedule:
+    - cron: "23 9 * * 1-5"   # UTC 09:23 = 台灣 17:23，週一到週五
+  workflow_dispatch:          # 允許在 GitHub 網頁上手動執行
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run alert
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        run: python main.py
