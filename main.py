@@ -1,6 +1,12 @@
+import argparse
+
 from fetch_daily import WATCHLIST, fetch_watchlist, save_prices
 from rules import add_rules, latest_alerts
 from line_push import push_message
+from datetime import datetime, timedelta, timezone
+
+# 台灣時區 UTC+8
+TAIPEI = timezone(timedelta(hours=8))
 
 
 def build_message(alerts):
@@ -27,14 +33,29 @@ def build_message(alerts):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true", help="只印出訊息，不發送 LINE")
+    parser.add_argument("--fake-tomorrow", action="store_true", help="假裝今天是明天，測試「沒有新資料」")
+    args = parser.parse_args()
+
     df = fetch_watchlist(WATCHLIST)
     df = save_prices(df)
     df = add_rules(df)
     alerts = latest_alerts(df)
-
-    text = build_message(alerts)
+    today = datetime.now(TAIPEI).date()
+    if args.fake_tomorrow:
+        today += timedelta(days=1)
+    latest_date = max(a['date'] for a in alerts).date()
+    if latest_date == today:
+        text = build_message(alerts)
+    else:
+        text = (
+            f"今日: {today} 沒有新資料\n"
+            f"最新資料日期: {latest_date}"
+        )
     print(text)
-    push_message(text)  #   ← 先註解掉，確認訊息內容沒問題再打開
+    if not args.dry_run:
+        push_message(text)
 
 
 if __name__ == "__main__":
