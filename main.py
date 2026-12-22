@@ -7,6 +7,12 @@ from datetime import datetime, timedelta, timezone
 
 # 台灣時區 UTC+8
 TAIPEI = timezone(timedelta(hours=8))
+MARKET_OPEN_HOUR = 9  # 台股開盤時間，開盤前執行都算前一個交易日
+
+
+def expected_data_date(now):
+    """這次執行應該要拿到哪一天的資料（排程延遲跨過午夜時，仍算前一天）"""
+    return (now - timedelta(hours=MARKET_OPEN_HOUR)).date()
 
 
 def build_message(alerts):
@@ -42,15 +48,16 @@ def main():
     df = save_prices(df)
     df = add_rules(df)
     alerts = latest_alerts(df)
-    today = datetime.now(TAIPEI).date()
+    now = datetime.now(TAIPEI)
     if args.fake_tomorrow:
-        today += timedelta(days=1)
+        now += timedelta(days=1)
+    expected = expected_data_date(now)
     latest_date = max(a['date'] for a in alerts).date()
-    if latest_date == today:
+    if latest_date == expected:
         text = build_message(alerts)
     else:
         text = (
-            f"今日: {today} 沒有新資料\n"
+            f"預期資料日期: {expected} 沒有新資料\n"
             f"最新資料日期: {latest_date}"
         )
     print(text)
